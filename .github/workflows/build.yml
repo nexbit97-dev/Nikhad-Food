@@ -3,85 +3,22 @@ on:
   push:
   workflow_dispatch:
 
-env:
-  APP_URL: "https://nikhad-food.ai.studio"
-  APP_NAME: "Nikhad Food"
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o nikhad-food-android-project.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
-      - name: Create project
-        run: |
-          mkdir -p app/src/main/java/com/example/web
-          cat > settings.gradle <<EOF
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          include ':app'
-          EOF
-          cat > app/build.gradle <<EOF
-          plugins { id 'com.android.application' version '8.5.2' }
-          android {
-              namespace 'com.example.web'
-              compileSdk 34
-              defaultConfig {
-                  applicationId 'com.nikhadfood.app'
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
-              }
-          }
-          EOF
-          cat > app/src/main/AndroidManifest.xml <<EOF
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET"/>
-              <application android:label="$APP_NAME"
-                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-          cat > app/src/main/java/com/example/web/MainActivity.java <<EOF
-          package com.example.web;
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-
-          public class MainActivity extends Activity {
-              private WebView web;
-              @Override
-              protected void onCreate(Bundle b) {
-                  super.onCreate(b);
-                  web = new WebView(this);
-                  web.getSettings().setJavaScriptEnabled(true);
-                  web.getSettings().setDomStorageEnabled(true);
-                  web.setWebViewClient(new WebViewClient());
-                  setContentView(web);
-                  web.loadUrl("$APP_URL");
-              }
-              @Override
-              public void onBackPressed() {
-                  if (web.canGoBack()) web.goBack();
-                  else super.onBackPressed();
-              }
-          }
-          EOF
+          gradle-version: "8.11.1"
       - run: gradle assembleDebug
+        working-directory: NikhadFoodAndroid
       - uses: actions/upload-artifact@v4
         with:
           name: my-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: NikhadFoodAndroid/app/build/outputs/apk/debug/app-debug.apk
